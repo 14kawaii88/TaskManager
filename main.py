@@ -1,65 +1,54 @@
-from task import Task
+from task import Task, ImportantTask
+from manager import TaskManager
 
 
-def main():
-    """Главная функция для тестирования"""
+def demonstrate_advanced_features():
+    print("=== ДЕМОНСТРАЦИЯ ПРОДВИНУТЫХ ВОЗМОЖНОСТЕЙ ===\n")
 
-    print("=== СОЗДАНИЕ ЗАДАЧ ===\n")
+    # Создаем менеджер задач
+    manager = TaskManager("Рабочие задачи")
 
-    # Создаем несколько задач
-    task1 = Task(
-        "Купить продукты",
-        "Молоко, хлеб, яйца, сыр",
-        "высокий"
-    )
+    # 1. Демонстрация обработки ошибок
+    print("1. ОБРАБОТКА ОШИБОК:")
+    manager.add_task("не задача")  # Ошибка типа
+    manager.add_task(Task("Купить молоко"))  # OK
+    manager.add_task(Task("Купить молоко"))  # Дубликат
 
-    task2 = Task(
-        "Сделать домашнее задание",
-        "Решить задачи по математике",
-        "средний"
-    )
+    # 2. Добавляем разные задачи
+    print("\n2. ДОБАВЛЕНИЕ ЗАДАЧ:")
+    manager.add_task(Task("Сделать отчет", "Заполнить таблицы", "высокий"))
+    manager.add_task(ImportantTask("Встреча с клиентом", "Подготовить презентацию", "завтра 10:00"))
 
-    task3 = Task(
-        "Позвонить родителям",
-        priority="низкий"
-    )
+    # 3. Демонстрация магических методов
+    print("\n3. МАГИЧЕСКИЕ МЕТОДЫ:")
+    print(f"Количество задач: {len(manager)}")
+    print(f"Первая задача: {manager[0]}")
+    print(f"'Купить молоко' в списке? {'Да' if 'Купить молоко' in manager else 'Нет'}")
 
-    # Выводим краткую информацию
-    print("Краткая информация:")
-    print(task1)
-    print(task2)
-    print(task3)
+    # 4. Создание задачи из строки (статический метод)
+    print("\n4. СОЗДАНИЕ ИЗ СТРОКИ:")
+    task_str = "Позвонить партнеру | Обсудить контракт | высокий"
+    new_task = Task.create_from_string(task_str)
+    if new_task:
+        manager.add_task(new_task)
 
-    print("\n=== ТЕСТИРОВАНИЕ МЕТОДОВ ===\n")
+    # 5. Сохранение в файл
+    print("\n5. СОХРАНЕНИЕ В ФАЙЛ:")
+    manager.save_to_file("my_tasks.json")
 
-    # Изменяем приоритет
-    print(f"Старый приоритет task1: {task1.priority}")
-    task1.priority = "средний"
-    print(f"Новый приоритет task1: {task1.priority}")
+    # 6. Загрузка из файла (создаем новый менеджер)
+    print("\n6. ЗАГРУЗКА ИЗ ФАЙЛА:")
+    loaded_manager = TaskManager.load_from_file("Загруженные задачи", "my_tasks.json")
+    loaded_manager.show_all_tasks()
 
-    # Отмечаем задачу выполненной
-    task2.mark_completed()
-    task2.mark_completed()  # Попытка отметить повторно
-
-    print("\n=== ПОЛНАЯ ИНФОРМАЦИЯ ===\n")
-    print(task1.get_info())
-    print("\n" + "=" * 40 + "\n")
-    print(task2.get_info())
-
-    print("\n=== ПРОВЕРКА ВАЛИДАЦИИ ===\n")
-
-    # Пробуем установить некорректный приоритет
-    try:
-        task3.priority = "очень высокий"
-    except ValueError as e:
-        print(f"Ошибка: {e}")
-
-    # Пробуем установить пустое название
-    try:
-        task3.title = ""
-    except ValueError as e:
-        print(f"Ошибка: {e}")
+    # 7. Демонстрация работы с исключениями
+    print("\n7. РАБОТА С ИНДЕКСАМИ:")
+    task = manager.get_task_by_index(10)  # Несуществующий индекс
+    task = manager.get_task_by_index("два")  # Неверный тип
 
 
 if __name__ == "__main__":
-    main()
+    demonstrate_advanced_features()
+
+    print("\n" + "=" * 50)
+    print("ПРОЕКТ УСПЕШНО ЗАВЕРШЕН!")
